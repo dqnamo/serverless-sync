@@ -1,0 +1,5 @@
+# Use the same value for the app worker and the db connector worker.
+CALLBACK_SHARED_SECRET="replace-with-a-long-random-secret"
+
+# For local app development, point at the connector started by `npm run dev`.
+DB_CONNECTOR_WORKER_URL="http://127.0.0.1:8788"

@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./app/*"]
+    },
+    "types": ["react", "react-dom", "vite/client", "node"]
+  },
+  "include": [
+    "app",
+    "workers",
+    "react-router.config.ts",
+    "vite.config.ts",
+    "worker-configuration.d.ts"
+  ]
+}
