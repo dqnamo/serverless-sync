@@ -91,6 +91,8 @@ const PAGE_TITLE = "Serverless Sync";
 const PAGE_DESCRIPTION =
   "A lil' demo of a sync engine that can run fully serverless using Cloudflare primitives.";
 const PAGE_URL = "https://serverlesssync.com/";
+const DB_CONNECTOR_WORKER_ORIGIN =
+  "https://serverless-sync-db-connector.hyperaide.workers.dev";
 const GITHUB_REPO_PATH = "dqnamo/serverless-sync";
 const AUTHORIZATION_EXAMPLE_SOURCE = {
   mutationApprovedResponse: JSON.stringify(
@@ -367,9 +369,10 @@ export async function loader({
 
   return {
     authorizationExamples,
-    dbConnectorWorkerUrl:
-      normalizeConnectorUrl(cloudflare?.env?.DB_CONNECTOR_WORKER_URL) ??
-      getDefaultConnectorWorkerUrl(requestUrl),
+    dbConnectorWorkerUrl: getConnectorWorkerUrl(
+      requestUrl,
+      cloudflare?.env?.DB_CONNECTOR_WORKER_URL,
+    ),
     fallbackRoomId:
       normalizeRoomId(requestUrl.searchParams.get("room")) ?? createRoomId(),
     modelExample,
@@ -2106,12 +2109,15 @@ function normalizeConnectorUrl(
   return normalized ? normalized : null;
 }
 
-function getDefaultConnectorWorkerUrl(requestUrl: URL): string {
+function getConnectorWorkerUrl(
+  requestUrl: URL,
+  envConnectorUrl: string | null | undefined,
+): string {
   if (["127.0.0.1", "localhost"].includes(requestUrl.hostname)) {
-    return "http://127.0.0.1:8788";
+    return normalizeConnectorUrl(envConnectorUrl) ?? "http://127.0.0.1:8788";
   }
 
-  return `${requestUrl.origin}/api/sync/connector`;
+  return normalizeConnectorUrl(envConnectorUrl) ?? DB_CONNECTOR_WORKER_ORIGIN;
 }
 
 function getRoomUrl(roomId: string): string {
