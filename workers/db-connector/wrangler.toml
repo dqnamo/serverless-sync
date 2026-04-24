@@ -4,8 +4,8 @@ compatibility_flags = ["nodejs_compat"]
 main = "index.ts"
 
 [vars]
-CALLBACK_ORIGIN_ALLOWLIST = "http://127.0.0.1:5173,http://localhost:5173"
-CONNECTOR_CORS_ORIGIN_ALLOWLIST = "http://127.0.0.1:5173,http://localhost:5173"
+CALLBACK_ORIGIN_ALLOWLIST = "https://serverlesssync.com,http://127.0.0.1:5173,http://localhost:5173"
+CONNECTOR_CORS_ORIGIN_ALLOWLIST = "https://serverlesssync.com,http://127.0.0.1:5173,http://localhost:5173"
 
 [durable_objects]
 bindings = [
@@ -16,8 +16,8 @@ bindings = [
 [[d1_databases]]
 binding = "SYNC_DB"
 database_name = "serverless-sync-engine"
-database_id = "replace-with-d1-database-id"
-preview_database_id = "replace-with-preview-d1-database-id"
+database_id = "ec22ebce-b7a9-469d-bfa7-d51395f65d3b"
+preview_database_id = "ec22ebce-b7a9-469d-bfa7-d51395f65d3b"
 migrations_dir = "../../app/lib/sync/server/drizzle/migrations"
 
 [[migrations]]
