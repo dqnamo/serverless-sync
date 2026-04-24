@@ -896,10 +896,10 @@ function HomePageContent({
             Why did I build this?
           </h1>
           <p className="text-grayscale-11 dark:text-grayscale-10 text-sm text-pretty">
-            Local first is one of those ideas that ruins you a little. Once an
-            app works instantly, offline, and without asking permission from the
-            network, the old way starts to feel strange. The missing piece is
-            sync. If you&apos;re new to it, this essay is a good place to start:{" "}
+            I love local first applications. Once you try building apps that
+            feel instant and keep working offline, you don&apos;t really want to
+            go back. The hard part is sync. If you&apos;re new to local first
+            and sync engines, this essay is a good place to start:{" "}
             <a
               className="bg-blue-2 text-blue-10 hover:bg-blue-3 hover:text-blue-11"
               href="https://www.instantdb.com/essays/sync_future"
@@ -908,14 +908,13 @@ function HomePageContent({
             >
               Sync engines are the future.
             </a>{" "}
-            The part I kept wondering about was why sync engines so often imply
-            a process that is always awake. Usually the answer is the database.
-            Something has to watch for changes, remember where it got to, and
-            turn those changes into messages for clients. In Postgres that often
-            means a long-lived connection to a replication stream. But if you
-            squint, sync is mostly a pile of small durable jobs: sessions,
-            subscriptions, cursors, outboxes. Cloudflare already has primitives
-            for those. This demo is an attempt to see how far that idea goes.
+            I kept wondering why sync engines usually need a server that is
+            always running. A big reason is the database: something has to watch
+            for changes, remember its place, and tell clients what changed. But
+            a lot of that work is really small durable state: sessions,
+            subscriptions, cursors, queued writes. Cloudflare has primitives for
+            those pieces, so I wanted to see how far you could get without
+            owning a server at all.
           </p>
         </div>
       </div>
