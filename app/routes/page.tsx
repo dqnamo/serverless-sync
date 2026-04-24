@@ -2,6 +2,7 @@ import {
   AppWindowIcon,
   ArrowSquareOutIcon,
   BracketsCurlyIcon,
+  CheckCircleIcon,
   CopyIcon,
   DatabaseIcon,
   GithubLogoIcon,
@@ -23,7 +24,6 @@ import {
   type RefObject,
   Suspense,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -83,7 +83,8 @@ const WELCOME_MESSAGE_BODY = "woah, this chat is fast !";
 const WELCOME_MESSAGE_CLIENT_ID = "serverless-sync-demo";
 const WELCOME_MESSAGE_CREATED_AT = 0;
 const QUERY_LIFECYCLE_BEAM_COUNT = 6;
-const QUERY_LIFECYCLE_BEAM_DURATION = 850;
+const QUERY_LIFECYCLE_BEAM_DURATION = 620;
+const LIFECYCLE_BEAM_REST_DURATION = 220;
 const MUTATION_LIFECYCLE_BEAM_COUNT = 8;
 const PAGE_TITLE = "Serverless Sync";
 const PAGE_DESCRIPTION =
@@ -580,10 +581,14 @@ function HomePageContent({
   const [authorName] = useState(() => generateAuthorName());
   const [draft, setDraft] = useState("");
   const [isOnline, setIsOnline] = useState(true);
+  const [copiedRoomLink, setCopiedRoomLink] = useState(false);
   const [pendingOperationsCount, setPendingOperationsCount] = useState(0);
   const [localClientId] = useState(() => client.getClientId());
   const [metrics, setMetrics] = useState<SyncLatencySnapshot | null>(null);
   const seededWelcomeRoomsRef = useRef(new Set<string>());
+  const copiedRoomLinkTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const { data, error } = useQuery(ROOM_MESSAGES_QUERY, { roomId });
   const sendMessage = useMutator<{
     roomId: string;
@@ -611,6 +616,14 @@ function HomePageContent({
   useEffect(() => {
     return client.subscribePendingOperationsCount(setPendingOperationsCount);
   }, [client]);
+
+  useEffect(() => {
+    return () => {
+      if (copiedRoomLinkTimeoutRef.current) {
+        clearTimeout(copiedRoomLinkTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const preferredColorScheme = window.matchMedia(
@@ -718,6 +731,16 @@ function HomePageContent({
 
     try {
       await navigator.clipboard.writeText(roomUrl);
+      setCopiedRoomLink(true);
+
+      if (copiedRoomLinkTimeoutRef.current) {
+        clearTimeout(copiedRoomLinkTimeoutRef.current);
+      }
+
+      copiedRoomLinkTimeoutRef.current = setTimeout(() => {
+        setCopiedRoomLink(false);
+        copiedRoomLinkTimeoutRef.current = null;
+      }, 3000);
     } catch (caughtError) {
       console.error("failed to copy room link", caughtError);
     }
@@ -769,10 +792,30 @@ function HomePageContent({
                     onClick={() => void handleCopyRoomLink()}
                     type="button"
                   >
-                    <CopyIcon
-                      className="size-3 text-grayscale-11"
-                      weight="bold"
-                    />
+                    <span className="relative size-3 shrink-0">
+                      <AnimatePresence initial={false} mode="wait">
+                        <motion.span
+                          animate={{ opacity: 1, scale: 1 }}
+                          className="absolute inset-0"
+                          exit={{ opacity: 0, scale: 0.9 }}
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          key={copiedRoomLink ? "copied" : "copy"}
+                          transition={{ duration: 0.16, ease: "easeOut" }}
+                        >
+                          {copiedRoomLink ? (
+                            <CheckCircleIcon
+                              className="size-3 text-green-9"
+                              weight="fill"
+                            />
+                          ) : (
+                            <CopyIcon
+                              className="size-3 text-grayscale-11"
+                              weight="bold"
+                            />
+                          )}
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
                     <p className="text-grayscale-11 text-xs font-medium">
                       Copy link
                     </p>
@@ -1397,11 +1440,10 @@ function QueryLifecycleDiagram() {
   const connectorRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef<HTMLDivElement>(null);
   const databaseRef = useRef<HTMLDivElement>(null);
-  const [activeBeamStep, setActiveBeamStep] = useState(0);
-
-  function advanceBeam() {
-    setActiveBeamStep((step) => (step + 1) % QUERY_LIFECYCLE_BEAM_COUNT);
-  }
+  const activeBeamStep = useLifecycleBeamStep(
+    QUERY_LIFECYCLE_BEAM_COUNT,
+    QUERY_LIFECYCLE_BEAM_DURATION,
+  );
 
   return (
     <div className="overflow-x-auto px-2">
@@ -1413,7 +1455,6 @@ function QueryLifecycleDiagram() {
           active={activeBeamStep === 0}
           containerRef={containerRef}
           fromRef={clientRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
@@ -1421,7 +1462,6 @@ function QueryLifecycleDiagram() {
           containerRef={containerRef}
           curvature={-44}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={callbackRef}
         />
         <AnimatedBeam
@@ -1429,28 +1469,24 @@ function QueryLifecycleDiagram() {
           containerRef={containerRef}
           curvature={44}
           fromRef={callbackRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 3}
           containerRef={containerRef}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={databaseRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 4}
           containerRef={containerRef}
           fromRef={databaseRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 5}
           containerRef={containerRef}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={clientRef}
         />
         <div className="relative z-10 flex flex-col gap-2 p-2">
@@ -1527,11 +1563,10 @@ function MutationLifecycleDiagram() {
   const connectorRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef<HTMLDivElement>(null);
   const databaseRef = useRef<HTMLDivElement>(null);
-  const [activeBeamStep, setActiveBeamStep] = useState(0);
-
-  function advanceBeam() {
-    setActiveBeamStep((step) => (step + 1) % MUTATION_LIFECYCLE_BEAM_COUNT);
-  }
+  const activeBeamStep = useLifecycleBeamStep(
+    MUTATION_LIFECYCLE_BEAM_COUNT,
+    QUERY_LIFECYCLE_BEAM_DURATION,
+  );
 
   return (
     <div className="overflow-x-auto px-2">
@@ -1543,56 +1578,48 @@ function MutationLifecycleDiagram() {
           active={activeBeamStep === 0}
           containerRef={containerRef}
           fromRef={clientRef}
-          onComplete={advanceBeam}
           toRef={localDatabaseRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 1}
           containerRef={containerRef}
           fromRef={localDatabaseRef}
-          onComplete={advanceBeam}
           toRef={clientRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 2}
           containerRef={containerRef}
           fromRef={clientRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 3}
           containerRef={containerRef}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={callbackRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 4}
           containerRef={containerRef}
           fromRef={callbackRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 5}
           containerRef={containerRef}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={databaseRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 6}
           containerRef={containerRef}
           fromRef={databaseRef}
-          onComplete={advanceBeam}
           toRef={connectorRef}
         />
         <AnimatedBeam
           active={activeBeamStep === 7}
           containerRef={containerRef}
           fromRef={connectorRef}
-          onComplete={advanceBeam}
           toRef={clientRef}
         />
         <div className="relative z-10 flex flex-col gap-8 p-2">
@@ -1661,6 +1688,22 @@ function MutationLifecycleDiagram() {
   );
 }
 
+function useLifecycleBeamStep(stepCount: number, duration: number) {
+  const [activeBeamStep, setActiveBeamStep] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveBeamStep((step) => (step + 1) % stepCount);
+    }, duration + LIFECYCLE_BEAM_REST_DURATION);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [duration, stepCount]);
+
+  return activeBeamStep;
+}
+
 function LifecycleNode({
   align = "start",
   icon,
@@ -1676,7 +1719,7 @@ function LifecycleNode({
 }) {
   const labelElement = (
     <p
-      className={`flex min-h-10 items-end text-grayscale-10 text-xs font-medium ${align === "center" ? "text-center" : ""}`}
+      className={`flex items-end text-grayscale-10 text-xs font-medium ${labelPosition === "top" ? "min-h-10" : ""} ${align === "center" ? "text-center" : ""}`}
     >
       {label}
     </p>
@@ -1707,7 +1750,6 @@ function AnimatedBeam({
   curvature = 0,
   duration = QUERY_LIFECYCLE_BEAM_DURATION,
   fromRef,
-  onComplete,
   pathColor = "var(--color-grayscale-3)",
   pathWidth = 2,
   toRef,
@@ -1718,15 +1760,11 @@ function AnimatedBeam({
   curvature?: number;
   duration?: number;
   fromRef: RefObject<HTMLElement | null>;
-  onComplete: () => void;
   pathColor?: string;
   pathWidth?: number;
   toRef: RefObject<HTMLElement | null>;
 }) {
-  const onCompleteRef = useRef(onComplete);
-  const pathRef = useRef<SVGPathElement | null>(null);
-  const [pathLength, setPathLength] = useState(0);
-  const [beamVisible, setBeamVisible] = useState(false);
+  const [beamProgress, setBeamProgress] = useState(0);
   const [path, setPath] = useState<{
     controlX: number;
     controlY: number;
@@ -1738,10 +1776,6 @@ function AnimatedBeam({
     startY: number;
     width: number;
   } | null>(null);
-
-  useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
 
   useEffect(() => {
     function updatePath() {
@@ -1762,8 +1796,7 @@ function AnimatedBeam({
       const endY = toRect.top - containerRect.top + toRect.height / 2;
       const controlX = (startX + endX) / 2;
       const controlY = (startY + endY) / 2 - curvature;
-
-      setPath({
+      const nextPath = {
         controlX,
         controlY,
         d: `M ${startX.toFixed(1)},${startY.toFixed(1)} Q ${controlX.toFixed(1)},${controlY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`,
@@ -1773,6 +1806,18 @@ function AnimatedBeam({
         startX,
         startY,
         width: containerRect.width,
+      };
+
+      setPath((previousPath) => {
+        if (
+          previousPath?.d === nextPath.d &&
+          previousPath.height === nextPath.height &&
+          previousPath.width === nextPath.width
+        ) {
+          return previousPath;
+        }
+
+        return nextPath;
       });
     }
 
@@ -1801,53 +1846,61 @@ function AnimatedBeam({
     };
   }, [containerRef, curvature, fromRef, toRef]);
 
-  useLayoutEffect(() => {
-    if (!path) {
-      setPathLength(0);
-      return;
-    }
-
-    const element = pathRef.current;
-    if (!element) {
-      return;
-    }
-
-    setPathLength(element.getTotalLength());
-  }, [path]);
-
   useEffect(() => {
-    if (!active || !path || pathLength <= 0) {
-      setBeamVisible(false);
+    if (!active || !path) {
+      setBeamProgress(0);
       return;
     }
 
-    setBeamVisible(false);
-    const startAnimation = window.requestAnimationFrame(() => {
-      setBeamVisible(true);
-    });
-    const completeAnimation = window.setTimeout(() => {
-      onCompleteRef.current();
-    }, duration);
+    let animationFrame = 0;
+    const startedAt = performance.now();
+    const totalDuration = duration + LIFECYCLE_BEAM_REST_DURATION;
+
+    function updateProgress(now: number) {
+      const elapsed = now - startedAt;
+      const progress = Math.min(elapsed / totalDuration, 1);
+      setBeamProgress(progress);
+
+      if (elapsed < totalDuration) {
+        animationFrame = window.requestAnimationFrame(updateProgress);
+      }
+    }
+
+    animationFrame = window.requestAnimationFrame(updateProgress);
 
     return () => {
-      window.cancelAnimationFrame(startAnimation);
-      window.clearTimeout(completeAnimation);
+      window.cancelAnimationFrame(animationFrame);
     };
-  }, [active, duration, path, pathLength]);
+  }, [active, duration, path]);
 
   if (!path) {
     return null;
   }
 
-  const dashLength =
-    pathLength > 0 ? Math.max(18, Math.min(42, pathLength * 0.12)) : 0;
-  const dashGap = pathLength + dashLength;
-  const strokeDashoffset = beamVisible ? -dashLength : pathLength;
+  const totalDuration = duration + LIFECYCLE_BEAM_REST_DURATION;
+  const fadeStartProgress = duration / totalDuration;
+  const travelProgress = Math.min(beamProgress / fadeStartProgress, 1);
+  const beamSegment = active
+    ? buildQuadraticSegmentPath(
+        path,
+        Math.max(0, travelProgress - 0.18),
+        travelProgress,
+      )
+    : "";
+  const beamOpacity =
+    travelProgress < 0.08
+      ? travelProgress / 0.08
+      : beamProgress > fadeStartProgress
+        ? Math.max(
+            0,
+            1 - (beamProgress - fadeStartProgress) / (1 - fadeStartProgress),
+          )
+        : 1;
 
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-0 z-0"
+      className={`pointer-events-none absolute left-0 top-0 ${active ? "z-[1]" : "z-0"}`}
       fill="none"
       height={path.height}
       viewBox={`0 0 ${path.width} ${path.height}`}
@@ -1855,27 +1908,79 @@ function AnimatedBeam({
     >
       <path
         d={path.d}
-        ref={pathRef}
         stroke={pathColor}
         strokeLinecap="round"
         strokeWidth={pathWidth}
       />
-      {active && pathLength > 0 ? (
+      {beamSegment ? (
         <path
-          d={path.d}
+          className="lifecycle-beam"
+          d={beamSegment}
           fill="none"
+          opacity={beamOpacity}
           stroke={beamColor}
-          strokeDasharray={`${dashLength} ${dashGap}`}
-          strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
-          strokeWidth={2}
-          style={{
-            transition: `stroke-dashoffset ${duration}ms ease-out`,
-          }}
+          strokeWidth={pathWidth + 1}
         />
       ) : null}
     </svg>
   );
+}
+
+function buildQuadraticSegmentPath(
+  path: {
+    controlX: number;
+    controlY: number;
+    endX: number;
+    endY: number;
+    startX: number;
+    startY: number;
+  },
+  startProgress: number,
+  endProgress: number,
+) {
+  if (endProgress <= 0) {
+    return "";
+  }
+
+  const segmentCount = 8;
+  const points = Array.from({ length: segmentCount + 1 }, (_, index) => {
+    const progress =
+      startProgress + ((endProgress - startProgress) * index) / segmentCount;
+    return getQuadraticPoint(path, progress);
+  });
+
+  return points
+    .map((point, index) => {
+      const command = index === 0 ? "M" : "L";
+      return `${command} ${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+function getQuadraticPoint(
+  path: {
+    controlX: number;
+    controlY: number;
+    endX: number;
+    endY: number;
+    startX: number;
+    startY: number;
+  },
+  progress: number,
+) {
+  const inverseProgress = 1 - progress;
+
+  return {
+    x:
+      inverseProgress * inverseProgress * path.startX +
+      2 * inverseProgress * progress * path.controlX +
+      progress * progress * path.endX,
+    y:
+      inverseProgress * inverseProgress * path.startY +
+      2 * inverseProgress * progress * path.controlY +
+      progress * progress * path.endY,
+  };
 }
 
 function MessageList({

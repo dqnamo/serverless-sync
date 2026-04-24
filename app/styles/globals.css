@@ -65,3 +65,9 @@
 .dark .syntax-token {
   color: var(--code-token-dark-color, var(--code-token-color));
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .lifecycle-beam {
+    opacity: 0;
+  }
+}
