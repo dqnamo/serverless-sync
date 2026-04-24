@@ -1505,8 +1505,8 @@ function QueryLifecycleDiagram() {
           </div>
         </div>
         <div className="relative z-10 flex flex-col items-end p-2">
-          <div className="flex flex-col items-center p-2 gap-2">
-            <p className="flex min-h-10 items-end text-center text-grayscale-10  text-xs font-medium">
+          <div className="flex flex-col items-end p-2 gap-2">
+            <p className="flex min-h-10 items-end text-right text-grayscale-10  text-xs font-medium">
               Upstream Database
             </p>
             <div
@@ -1599,7 +1599,7 @@ function MutationLifecycleDiagram() {
         </div>
         <div className="relative z-10 flex flex-col items-end p-2">
           <LifecycleNode
-            align="center"
+            align="end"
             icon={
               <DatabaseIcon
                 className="size-4 text-grayscale-11"
@@ -1639,7 +1639,7 @@ function LifecycleNode({
   nodeClassName = "",
   nodeRef,
 }: {
-  align?: "center" | "start";
+  align?: "center" | "end" | "start";
   icon: ReactNode;
   label: string;
   labelPosition?: "bottom" | "top";
@@ -1648,7 +1648,7 @@ function LifecycleNode({
 }) {
   const labelElement = (
     <p
-      className={`flex items-end text-grayscale-10 text-xs font-medium ${labelPosition === "top" ? "min-h-10" : ""} ${align === "center" ? "text-center" : ""}`}
+      className={`flex items-end text-grayscale-10 text-xs font-medium ${labelPosition === "top" ? "min-h-10" : ""} ${align === "center" ? "text-center" : ""} ${align === "end" ? "text-right" : ""}`}
     >
       {label}
     </p>
@@ -1664,7 +1664,7 @@ function LifecycleNode({
 
   return (
     <div
-      className={`flex flex-col p-2 gap-2 ${align === "center" ? "items-center" : "items-start"}`}
+      className={`flex flex-col p-2 gap-2 ${align === "center" ? "items-center" : ""} ${align === "end" ? "items-end" : ""} ${align === "start" ? "items-start" : ""}`}
     >
       {labelPosition === "top" ? labelElement : iconElement}
       {labelPosition === "top" ? iconElement : labelElement}
