@@ -1302,7 +1302,7 @@ function GithubRepoLink({
     >
       <GithubLogoIcon
         className="size-3.5 text-grayscale-10 transition-colors group-hover:text-grayscale-12"
-        weight="fill"
+        weight="bold"
       />
       <span>{repoPath}</span>
     </a>
