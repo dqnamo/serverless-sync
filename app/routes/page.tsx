@@ -90,7 +90,7 @@ const MUTATION_LIFECYCLE_BEAM_COUNT = 8;
 const PAGE_TITLE = "Serverless Sync";
 const PAGE_DESCRIPTION =
   "A lil' demo of a sync engine that can run fully serverless using Cloudflare primitives.";
-const PAGE_URL = "https://serverless-sync.hyperaide.workers.dev/";
+const PAGE_URL = "https://serverlesssync.com/";
 const GITHUB_REPO_PATH = "dqnamo/serverless-sync";
 const AUTHORIZATION_EXAMPLE_SOURCE = {
   mutationApprovedResponse: JSON.stringify(
