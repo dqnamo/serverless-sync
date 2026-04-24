@@ -66,8 +66,36 @@
   color: var(--code-token-dark-color, var(--code-token-color));
 }
 
+.lifecycle-beam {
+  animation: lifecycle-beam-travel var(--lifecycle-beam-duration, 840ms)
+    ease-out both;
+  stroke-dashoffset: 0.18;
+}
+
+@keyframes lifecycle-beam-travel {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.18;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  74% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lifecycle-beam {
+    animation: none;
     opacity: 0;
   }
 }

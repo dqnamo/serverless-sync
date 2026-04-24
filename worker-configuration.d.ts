@@ -9,6 +9,7 @@ interface Fetcher {
 
 interface Env {
   ASSETS: Fetcher;
+  DB_CONNECTOR: Fetcher;
   DB_CONNECTOR_WORKER_URL?: string;
   SYNC_DB?: D1Database;
   SYNC_DATABASE?: {

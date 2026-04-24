@@ -3,9 +3,10 @@ compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
 main = "workers/app.ts"
 
-[vars]
-DB_CONNECTOR_WORKER_URL = "http://127.0.0.1:8788"
-
 [assets]
 directory = "./public"
 binding = "ASSETS"
+
+[[services]]
+binding = "DB_CONNECTOR"
+service = "serverless-sync-db-connector"

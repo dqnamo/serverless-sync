@@ -10,6 +10,7 @@ import {
   HardDrivesIcon,
   IdentificationBadgeIcon,
   PaperPlaneTiltIcon,
+  UserIcon,
   WarningIcon,
   WifiHighIcon,
   WifiSlashIcon,
@@ -1440,6 +1441,14 @@ function QueryLifecycleDiagram() {
   const connectorRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef<HTMLDivElement>(null);
   const databaseRef = useRef<HTMLDivElement>(null);
+  const beams = useLifecycleBeamPaths(containerRef, [
+    { fromRef: clientRef, toRef: connectorRef },
+    { curvature: -44, fromRef: connectorRef, toRef: callbackRef },
+    { curvature: 44, fromRef: callbackRef, toRef: connectorRef },
+    { fromRef: connectorRef, toRef: databaseRef },
+    { fromRef: databaseRef, toRef: connectorRef },
+    { fromRef: connectorRef, toRef: clientRef },
+  ]);
   const activeBeamStep = useLifecycleBeamStep(
     QUERY_LIFECYCLE_BEAM_COUNT,
     QUERY_LIFECYCLE_BEAM_DURATION,
@@ -1451,57 +1460,17 @@ function QueryLifecycleDiagram() {
         className="relative grid min-w-[32rem] grid-cols-3 overflow-hidden p-2"
         ref={containerRef}
       >
-        <AnimatedBeam
-          active={activeBeamStep === 0}
-          containerRef={containerRef}
-          fromRef={clientRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 1}
-          containerRef={containerRef}
-          curvature={-44}
-          fromRef={connectorRef}
-          toRef={callbackRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 2}
-          containerRef={containerRef}
-          curvature={44}
-          fromRef={callbackRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 3}
-          containerRef={containerRef}
-          fromRef={connectorRef}
-          toRef={databaseRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 4}
-          containerRef={containerRef}
-          fromRef={databaseRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 5}
-          containerRef={containerRef}
-          fromRef={connectorRef}
-          toRef={clientRef}
-        />
+        <LifecycleBeams activeBeamStep={activeBeamStep} beams={beams} />
         <div className="relative z-10 flex flex-col gap-2 p-2">
           <div className="flex flex-col items-start p-2 gap-2">
             <p className="flex min-h-10 items-end text-grayscale-10  text-xs font-medium">
-              Client SDK
+              Client
             </p>
             <div
-              className="p-2 h-max w-max border border-grayscale-3 bg-white dark:border-grayscale-4 dark:bg-grayscale-2 rounded-lg"
+              className="h-max w-max rounded-lg border border-grayscale-3 bg-white p-2 dark:border-grayscale-4 dark:bg-grayscale-2"
               ref={clientRef}
             >
-              <DatabaseIcon
-                className="size-4 text-grayscale-11"
-                weight="bold"
-              />
+              <UserIcon className="size-4 text-blue-9" weight="bold" />
             </div>
           </div>
         </div>
@@ -1563,6 +1532,16 @@ function MutationLifecycleDiagram() {
   const connectorRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef<HTMLDivElement>(null);
   const databaseRef = useRef<HTMLDivElement>(null);
+  const beams = useLifecycleBeamPaths(containerRef, [
+    { fromRef: clientRef, toRef: localDatabaseRef },
+    { fromRef: localDatabaseRef, toRef: clientRef },
+    { fromRef: clientRef, toRef: connectorRef },
+    { fromRef: connectorRef, toRef: callbackRef },
+    { fromRef: callbackRef, toRef: connectorRef },
+    { fromRef: connectorRef, toRef: databaseRef },
+    { fromRef: databaseRef, toRef: connectorRef },
+    { fromRef: connectorRef, toRef: clientRef },
+  ]);
   const activeBeamStep = useLifecycleBeamStep(
     MUTATION_LIFECYCLE_BEAM_COUNT,
     QUERY_LIFECYCLE_BEAM_DURATION,
@@ -1574,63 +1553,11 @@ function MutationLifecycleDiagram() {
         className="relative grid min-w-[32rem] grid-cols-3 overflow-hidden p-2"
         ref={containerRef}
       >
-        <AnimatedBeam
-          active={activeBeamStep === 0}
-          containerRef={containerRef}
-          fromRef={clientRef}
-          toRef={localDatabaseRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 1}
-          containerRef={containerRef}
-          fromRef={localDatabaseRef}
-          toRef={clientRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 2}
-          containerRef={containerRef}
-          fromRef={clientRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 3}
-          containerRef={containerRef}
-          fromRef={connectorRef}
-          toRef={callbackRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 4}
-          containerRef={containerRef}
-          fromRef={callbackRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 5}
-          containerRef={containerRef}
-          fromRef={connectorRef}
-          toRef={databaseRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 6}
-          containerRef={containerRef}
-          fromRef={databaseRef}
-          toRef={connectorRef}
-        />
-        <AnimatedBeam
-          active={activeBeamStep === 7}
-          containerRef={containerRef}
-          fromRef={connectorRef}
-          toRef={clientRef}
-        />
+        <LifecycleBeams activeBeamStep={activeBeamStep} beams={beams} />
         <div className="relative z-10 flex flex-col gap-8 p-2">
           <LifecycleNode
-            icon={
-              <DatabaseIcon
-                className="size-4 text-grayscale-11"
-                weight="bold"
-              />
-            }
-            label="Client SDK"
+            icon={<UserIcon className="size-4 text-blue-9" weight="bold" />}
+            label="Client"
             nodeRef={clientRef}
           />
           <LifecycleNode
@@ -1709,12 +1636,14 @@ function LifecycleNode({
   icon,
   label,
   labelPosition = "top",
+  nodeClassName = "",
   nodeRef,
 }: {
   align?: "center" | "start";
   icon: ReactNode;
   label: string;
   labelPosition?: "bottom" | "top";
+  nodeClassName?: string;
   nodeRef: RefObject<HTMLDivElement | null>;
 }) {
   const labelElement = (
@@ -1726,7 +1655,7 @@ function LifecycleNode({
   );
   const iconElement = (
     <div
-      className="p-2 h-max w-max border border-grayscale-3 bg-white dark:border-grayscale-4 dark:bg-grayscale-2 rounded-lg"
+      className={`h-max w-max rounded-lg border border-grayscale-3 bg-white p-2 dark:border-grayscale-4 dark:bg-grayscale-2 ${nodeClassName}`}
       ref={nodeRef}
     >
       {icon}
@@ -1743,97 +1672,88 @@ function LifecycleNode({
   );
 }
 
-function AnimatedBeam({
-  active,
-  beamColor = "var(--color-blue-9)",
-  containerRef,
-  curvature = 0,
-  duration = QUERY_LIFECYCLE_BEAM_DURATION,
-  fromRef,
-  pathColor = "var(--color-grayscale-3)",
-  pathWidth = 2,
-  toRef,
-}: {
-  active: boolean;
-  beamColor?: string;
-  containerRef: RefObject<HTMLElement | null>;
+type LifecycleBeamConfig = {
   curvature?: number;
-  duration?: number;
   fromRef: RefObject<HTMLElement | null>;
-  pathColor?: string;
-  pathWidth?: number;
   toRef: RefObject<HTMLElement | null>;
-}) {
-  const [beamProgress, setBeamProgress] = useState(0);
-  const [path, setPath] = useState<{
-    controlX: number;
-    controlY: number;
-    d: string;
-    endX: number;
-    endY: number;
-    height: number;
-    startX: number;
-    startY: number;
-    width: number;
-  } | null>(null);
+};
+
+type LifecycleBeamPath = {
+  d: string;
+  height: number;
+  id: string;
+  width: number;
+};
+
+function useLifecycleBeamPaths(
+  containerRef: RefObject<HTMLElement | null>,
+  configs: LifecycleBeamConfig[],
+) {
+  const configsRef = useRef(configs);
+  const [paths, setPaths] = useState<LifecycleBeamPath[]>([]);
+
+  configsRef.current = configs;
 
   useEffect(() => {
     function updatePath() {
       const container = containerRef.current;
-      const from = fromRef.current;
-      const to = toRef.current;
 
-      if (!container || !from || !to) {
+      if (!container) {
         return;
       }
 
       const containerRect = container.getBoundingClientRect();
-      const fromRect = from.getBoundingClientRect();
-      const toRect = to.getBoundingClientRect();
-      const startX = fromRect.left - containerRect.left + fromRect.width / 2;
-      const startY = fromRect.top - containerRect.top + fromRect.height / 2;
-      const endX = toRect.left - containerRect.left + toRect.width / 2;
-      const endY = toRect.top - containerRect.top + toRect.height / 2;
-      const controlX = (startX + endX) / 2;
-      const controlY = (startY + endY) / 2 - curvature;
-      const nextPath = {
-        controlX,
-        controlY,
-        d: `M ${startX.toFixed(1)},${startY.toFixed(1)} Q ${controlX.toFixed(1)},${controlY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`,
-        endX,
-        endY,
-        height: containerRect.height,
-        startX,
-        startY,
-        width: containerRect.width,
-      };
+      const nextPaths = configsRef.current.flatMap((config, index) => {
+        const from = config.fromRef.current;
+        const to = config.toRef.current;
 
-      setPath((previousPath) => {
-        if (
-          previousPath?.d === nextPath.d &&
-          previousPath.height === nextPath.height &&
-          previousPath.width === nextPath.width
-        ) {
-          return previousPath;
+        if (!from || !to) {
+          return [];
         }
 
-        return nextPath;
+        const fromRect = from.getBoundingClientRect();
+        const toRect = to.getBoundingClientRect();
+        const startX = fromRect.left - containerRect.left + fromRect.width / 2;
+        const startY = fromRect.top - containerRect.top + fromRect.height / 2;
+        const endX = toRect.left - containerRect.left + toRect.width / 2;
+        const endY = toRect.top - containerRect.top + toRect.height / 2;
+        const controlX = (startX + endX) / 2;
+        const controlY = (startY + endY) / 2 - (config.curvature ?? 0);
+
+        return {
+          d: `M ${startX.toFixed(1)},${startY.toFixed(1)} Q ${controlX.toFixed(1)},${controlY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`,
+          height: containerRect.height,
+          id: String(index),
+          width: containerRect.width,
+        };
+      });
+
+      setPaths((previousPaths) => {
+        if (areLifecycleBeamPathsEqual(previousPaths, nextPaths)) {
+          return previousPaths;
+        }
+
+        return nextPaths;
       });
     }
 
     const container = containerRef.current;
-    const from = fromRef.current;
-    const to = toRef.current;
     const resizeObserver = new ResizeObserver(updatePath);
+    const observedElements = new Set<HTMLElement>();
 
-    if (container) {
-      resizeObserver.observe(container);
+    function observe(element: HTMLElement | null) {
+      if (!element || observedElements.has(element)) {
+        return;
+      }
+
+      observedElements.add(element);
+      resizeObserver.observe(element);
     }
-    if (from) {
-      resizeObserver.observe(from);
-    }
-    if (to) {
-      resizeObserver.observe(to);
+
+    observe(container);
+    for (const config of configsRef.current) {
+      observe(config.fromRef.current);
+      observe(config.toRef.current);
     }
 
     const animationFrame = window.requestAnimationFrame(updatePath);
@@ -1844,143 +1764,84 @@ function AnimatedBeam({
       resizeObserver.disconnect();
       window.removeEventListener("resize", updatePath);
     };
-  }, [containerRef, curvature, fromRef, toRef]);
+  }, [containerRef]);
 
-  useEffect(() => {
-    if (!active || !path) {
-      setBeamProgress(0);
-      return;
-    }
+  return paths;
+}
 
-    let animationFrame = 0;
-    const startedAt = performance.now();
-    const totalDuration = duration + LIFECYCLE_BEAM_REST_DURATION;
-
-    function updateProgress(now: number) {
-      const elapsed = now - startedAt;
-      const progress = Math.min(elapsed / totalDuration, 1);
-      setBeamProgress(progress);
-
-      if (elapsed < totalDuration) {
-        animationFrame = window.requestAnimationFrame(updateProgress);
-      }
-    }
-
-    animationFrame = window.requestAnimationFrame(updateProgress);
-
-    return () => {
-      window.cancelAnimationFrame(animationFrame);
-    };
-  }, [active, duration, path]);
-
-  if (!path) {
-    return null;
+function areLifecycleBeamPathsEqual(
+  previousPaths: LifecycleBeamPath[],
+  nextPaths: LifecycleBeamPath[],
+) {
+  if (previousPaths.length !== nextPaths.length) {
+    return false;
   }
 
-  const totalDuration = duration + LIFECYCLE_BEAM_REST_DURATION;
-  const fadeStartProgress = duration / totalDuration;
-  const travelProgress = Math.min(beamProgress / fadeStartProgress, 1);
-  const beamSegment = active
-    ? buildQuadraticSegmentPath(
-        path,
-        Math.max(0, travelProgress - 0.18),
-        travelProgress,
-      )
-    : "";
-  const beamOpacity =
-    travelProgress < 0.08
-      ? travelProgress / 0.08
-      : beamProgress > fadeStartProgress
-        ? Math.max(
-            0,
-            1 - (beamProgress - fadeStartProgress) / (1 - fadeStartProgress),
-          )
-        : 1;
+  return previousPaths.every((previousPath, index) => {
+    const nextPath = nextPaths[index];
+    return (
+      previousPath.d === nextPath.d &&
+      previousPath.height === nextPath.height &&
+      previousPath.width === nextPath.width
+    );
+  });
+}
+
+function LifecycleBeams({
+  activeBeamStep,
+  beams,
+  beamColor = "var(--color-blue-9)",
+  pathColor = "var(--color-grayscale-3)",
+  pathWidth = 2,
+}: {
+  activeBeamStep: number;
+  beams: LifecycleBeamPath[];
+  beamColor?: string;
+  pathColor?: string;
+  pathWidth?: number;
+}) {
+  const activeBeam = beams[activeBeamStep];
+
+  if (!activeBeam) {
+    return null;
+  }
 
   return (
     <svg
       aria-hidden="true"
-      className={`pointer-events-none absolute left-0 top-0 ${active ? "z-[1]" : "z-0"}`}
+      className="pointer-events-none absolute left-0 top-0 z-[1]"
       fill="none"
-      height={path.height}
-      viewBox={`0 0 ${path.width} ${path.height}`}
-      width={path.width}
+      height={activeBeam.height}
+      viewBox={`0 0 ${activeBeam.width} ${activeBeam.height}`}
+      width={activeBeam.width}
     >
-      <path
-        d={path.d}
-        stroke={pathColor}
-        strokeLinecap="round"
-        strokeWidth={pathWidth}
-      />
-      {beamSegment ? (
+      {beams.map((beam) => (
         <path
-          className="lifecycle-beam"
-          d={beamSegment}
-          fill="none"
-          opacity={beamOpacity}
-          stroke={beamColor}
+          d={beam.d}
+          key={beam.id}
+          stroke={pathColor}
           strokeLinecap="round"
-          strokeWidth={pathWidth + 1}
+          strokeWidth={pathWidth}
         />
-      ) : null}
+      ))}
+      <path
+        className="lifecycle-beam"
+        d={activeBeam.d}
+        fill="none"
+        key={activeBeam.id}
+        pathLength={1}
+        stroke={beamColor}
+        strokeDasharray="0.18 1"
+        strokeLinecap="round"
+        strokeWidth={pathWidth + 1}
+        style={
+          {
+            "--lifecycle-beam-duration": `${QUERY_LIFECYCLE_BEAM_DURATION + LIFECYCLE_BEAM_REST_DURATION}ms`,
+          } as CSSProperties
+        }
+      />
     </svg>
   );
-}
-
-function buildQuadraticSegmentPath(
-  path: {
-    controlX: number;
-    controlY: number;
-    endX: number;
-    endY: number;
-    startX: number;
-    startY: number;
-  },
-  startProgress: number,
-  endProgress: number,
-) {
-  if (endProgress <= 0) {
-    return "";
-  }
-
-  const segmentCount = 8;
-  const points = Array.from({ length: segmentCount + 1 }, (_, index) => {
-    const progress =
-      startProgress + ((endProgress - startProgress) * index) / segmentCount;
-    return getQuadraticPoint(path, progress);
-  });
-
-  return points
-    .map((point, index) => {
-      const command = index === 0 ? "M" : "L";
-      return `${command} ${point.x.toFixed(1)},${point.y.toFixed(1)}`;
-    })
-    .join(" ");
-}
-
-function getQuadraticPoint(
-  path: {
-    controlX: number;
-    controlY: number;
-    endX: number;
-    endY: number;
-    startX: number;
-    startY: number;
-  },
-  progress: number,
-) {
-  const inverseProgress = 1 - progress;
-
-  return {
-    x:
-      inverseProgress * inverseProgress * path.startX +
-      2 * inverseProgress * progress * path.controlX +
-      progress * progress * path.endX,
-    y:
-      inverseProgress * inverseProgress * path.startY +
-      2 * inverseProgress * progress * path.controlY +
-      progress * progress * path.endY,
-  };
 }
 
 function MessageList({
@@ -2250,7 +2111,7 @@ function getDefaultConnectorWorkerUrl(requestUrl: URL): string {
     return "http://127.0.0.1:8788";
   }
 
-  throw new Error("DB_CONNECTOR_WORKER_URL is required outside local dev");
+  return `${requestUrl.origin}/api/sync/connector`;
 }
 
 function getRoomUrl(roomId: string): string {
