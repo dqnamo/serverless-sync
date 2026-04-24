@@ -896,6 +896,17 @@ function HomePageContent({
             Why did I build this?
           </h1>
           <p className="text-grayscale-11 dark:text-grayscale-10 text-sm text-pretty">
+            I love local first applications. Once you start building local first
+            you can't go back! If you're new to local first and sync engines,
+            maybe you can read this:{" "}
+            <a
+              className="bg-blue-2 text-blue-10 hover:bg-blue-3 hover:text-blue-11"
+              href="https://www.instantdb.com/essays/sync_future"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Sync engines are the future.
+            </a>{" "}
             I kept wondering why sync engines usually need a server that is
             always running. A big reason is the database: if you tail a change
             log, something has to keep a connection open, remember its place,
