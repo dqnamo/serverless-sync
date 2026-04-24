@@ -4,10 +4,12 @@ import {
   BracketsCurlyIcon,
   CopyIcon,
   DatabaseIcon,
+  GithubLogoIcon,
   HardDriveIcon,
   HardDrivesIcon,
   IdentificationBadgeIcon,
   PaperPlaneTiltIcon,
+  StarIcon,
   WarningIcon,
   WifiHighIcon,
   WifiSlashIcon,
@@ -88,6 +90,8 @@ const PAGE_TITLE = "Serverless Sync";
 const PAGE_DESCRIPTION =
   "A lil' demo of a sync engine that can run fully serverless using Cloudflare primitives.";
 const PAGE_URL = "https://serverless-sync.hyperaide.workers.dev/";
+const GITHUB_REPO_PATH = "dqnamo/serverless-sync";
+const GITHUB_STAR_COUNT = 0;
 const AUTHORIZATION_EXAMPLE_SOURCE = {
   mutationApprovedResponse: JSON.stringify(
     {
@@ -734,6 +738,11 @@ function HomePageContent({
             A lil' demo of a sync engine that can run fully serverless using
             cloudflare primitives.
           </p>
+          <GithubStarCount
+            className="mt-3"
+            count={GITHUB_STAR_COUNT}
+            repoPath={GITHUB_REPO_PATH}
+          />
         </div>
         <a
           className="px-3 font-signature text-2xl text-grayscale-8 transition-colors hover:text-grayscale-11 sm:p-4"
@@ -1270,6 +1279,39 @@ function HomePageContent({
       </div>
     </div>
   );
+}
+
+function GithubStarCount({
+  className = "",
+  count,
+  repoPath,
+}: {
+  className?: string;
+  count: number;
+  repoPath: string;
+}) {
+  return (
+    <a
+      aria-label={`Star ${repoPath} on GitHub`}
+      className={`group inline-flex w-fit items-center gap-1.5 rounded-md border border-grayscale-4 bg-white px-2.5 py-1.5 text-xs font-medium text-grayscale-11 transition-colors hover:border-grayscale-5 hover:bg-grayscale-2 hover:text-grayscale-12 dark:border-grayscale-5 dark:bg-grayscale-3 dark:hover:border-grayscale-6 dark:hover:bg-grayscale-4 ${className}`}
+      href={`https://github.com/${repoPath}`}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <GithubLogoIcon className="size-3.5 text-grayscale-10 transition-colors group-hover:text-grayscale-12" />
+      <span>{repoPath}</span>
+      <span className="mx-0.5 h-3 w-px bg-grayscale-4 dark:bg-grayscale-6" />
+      <StarIcon
+        className="size-3.5 text-amber-9 transition-colors group-hover:text-amber-10"
+        weight="fill"
+      />
+      <span className="tabular-nums">{formatGithubStarCount(count)}</span>
+    </a>
+  );
+}
+
+function formatGithubStarCount(count: number): string {
+  return new Intl.NumberFormat("en-US").format(count);
 }
 
 function AuthorizationExampleGrid({
