@@ -896,9 +896,10 @@ function HomePageContent({
             Why did I build this?
           </h1>
           <p className="text-grayscale-11 dark:text-grayscale-10 text-sm text-pretty">
-            I love local first applications. Once you start building local first
-            you can't go back! If you're new to local first and sync engines,
-            maybe you can read this:{" "}
+            Local first is one of those ideas that ruins you a little. Once an
+            app works instantly, offline, and without asking permission from the
+            network, the old way starts to feel strange. The missing piece is
+            sync. If you&apos;re new to it, this essay is a good place to start:{" "}
             <a
               className="bg-blue-2 text-blue-10 hover:bg-blue-3 hover:text-blue-11"
               href="https://www.instantdb.com/essays/sync_future"
@@ -907,15 +908,14 @@ function HomePageContent({
             >
               Sync engines are the future.
             </a>{" "}
-            I kept wondering why sync engines usually need a server that is
-            always running. A big reason is the database: if you tail a change
-            log, something has to keep a connection open, remember its place,
-            and turn those changes into updates for clients. With Postgres, this
-            often means a long-lived process reading a replication stream. Sync
-            also has other long-lived state, like sessions, subscriptions,
-            cursors, and queued writes. But Cloudflare already has primitives
-            that can each hold a small piece of that job. So I wanted to see how
-            far you could get without owning a server at all.
+            The part I kept wondering about was why sync engines so often imply
+            a process that is always awake. Usually the answer is the database.
+            Something has to watch for changes, remember where it got to, and
+            turn those changes into messages for clients. In Postgres that often
+            means a long-lived connection to a replication stream. But if you
+            squint, sync is mostly a pile of small durable jobs: sessions,
+            subscriptions, cursors, outboxes. Cloudflare already has primitives
+            for those. This demo is an attempt to see how far that idea goes.
           </p>
         </div>
       </div>
