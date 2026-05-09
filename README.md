@@ -26,7 +26,8 @@ It is a sketch, not a production-ready database layer, but it explores how much 
 
 - Node.js 20+
 - npm
-- Wrangler
+
+The npm scripts use the repo-local Wrangler install, so you do not need a global `wrangler` binary.
 
 ### Setup
 
@@ -74,7 +75,7 @@ npm run dev:connector
 
 ## Environment
 
-`.dev.vars.example` documents the minimum local variables:
+Copy the values from [`.dev.vars.example`](./.dev.vars.example) and set:
 
 - `CALLBACK_SHARED_SECRET`
 - `DB_CONNECTOR_WORKER_URL`
@@ -103,6 +104,12 @@ npm run db:init:postgres
 
 `db:init:postgres` reads the connection string from `SYNC_DATABASE_URL`, `DATABASE_URL`, `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_SYNC_DATABASE`, or a local Wrangler config when available.
 
+Apply the remote D1 migrations used by the connector worker:
+
+```bash
+npm run db:migrate:remote
+```
+
 ## Quality Checks
 
 ```bash
@@ -130,3 +137,5 @@ Or deploy them separately:
 npm run deploy:db-connector
 npm run deploy:app
 ```
+
+Before deploying, authenticate Wrangler and make sure the production Worker variables and D1 bindings are configured in Cloudflare.
