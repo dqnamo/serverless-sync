@@ -79,7 +79,7 @@ const AUTHOR_NAMES = [
   "Donatello",
   "Raphael",
 ] as const;
-const WELCOME_MESSAGE_AUTHOR = "JP";
+const WELCOME_MESSAGE_AUTHOR = "Daniel";
 const WELCOME_MESSAGE_BODY = "woah, this chat is fast !";
 const WELCOME_MESSAGE_CLIENT_ID = "serverless-sync-demo";
 const WELCOME_MESSAGE_CREATED_AT = 0;
@@ -1899,7 +1899,7 @@ function MessageList({
           );
         })
       ) : (
-        <MessageBubble authorName="JP" body={emptyText} isOwn={false} />
+        <MessageBubble authorName="Daniel" body={emptyText} isOwn={false} />
       )}
     </div>
   );
