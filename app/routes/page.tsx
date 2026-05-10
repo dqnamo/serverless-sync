@@ -758,7 +758,7 @@ function HomePageContent({
     <div className="flex flex-col">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-px p-3 sm:p-4">
-          <h1 className="text-grayscale-12">Serverless Sync</h1>
+          <h1 className="text-grayscale-12">Dqnamo</h1>
           <p className="text-grayscale-10 text-sm max-w-sm text-balance">
             A lil' demo of a sync engine that can run fully serverless using
             cloudflare primitives.
