@@ -87,7 +87,7 @@ const QUERY_LIFECYCLE_BEAM_COUNT = 6;
 const QUERY_LIFECYCLE_BEAM_DURATION = 620;
 const LIFECYCLE_BEAM_REST_DURATION = 220;
 const MUTATION_LIFECYCLE_BEAM_COUNT = 8;
-const PAGE_TITLE = "Serverless Sync";
+const PAGE_TITLE = "Armedin";
 const PAGE_DESCRIPTION =
   "A lil' demo of a sync engine that can run fully serverless using Cloudflare primitives.";
 const PAGE_URL = "https://serverlesssync.com/";
@@ -758,7 +758,7 @@ function HomePageContent({
     <div className="flex flex-col">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-px p-3 sm:p-4">
-          <h1 className="text-grayscale-12">Serverless Sync</h1>
+          <h1 className="text-grayscale-12">{PAGE_TITLE}</h1>
           <p className="text-grayscale-10 text-sm max-w-sm text-balance">
             A lil' demo of a sync engine that can run fully serverless using
             cloudflare primitives.
