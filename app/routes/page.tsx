@@ -765,14 +765,7 @@ function HomePageContent({
           </p>
           <GithubRepoLink className="mt-3" repoPath={GITHUB_REPO_PATH} />
         </div>
-        <a
-          className="px-3 font-signature text-2xl text-grayscale-8 transition-colors hover:text-grayscale-11 sm:p-4"
-          href="https://x.com/dqnamo"
-          rel="noreferrer"
-          target="_blank"
-        >
-          dqnamo
-        </a>
+        <SidebarLinks className="px-3 sm:p-4" />
       </div>
 
       <div className="mt-6 flex flex-col gap-1.5 rounded-xl border border-grayscale-3 bg-grayscale-2 p-1.5 sm:mt-8">
@@ -1319,15 +1312,31 @@ function HomePageContent({
       </div>
 
       <div className="mt-6 flex justify-end p-4">
-        <a
-          className="font-signature text-2xl text-grayscale-8 transition-colors hover:text-grayscale-11"
-          href="https://x.com/dqnamo"
-          rel="noreferrer"
-          target="_blank"
-        >
-          dqnamo
-        </a>
+        <SidebarLinks />
       </div>
+    </div>
+  );
+}
+
+function SidebarLinks({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex flex-col items-end gap-1 ${className}`}>
+      <a
+        className="font-signature text-2xl text-grayscale-8 transition-colors hover:text-grayscale-11"
+        href="https://growdoro.com"
+        rel="noreferrer"
+        target="_blank"
+      >
+        growdoro.com
+      </a>
+      <a
+        className="font-signature text-2xl text-grayscale-8 transition-colors hover:text-grayscale-11"
+        href="https://x.com/dqnamo"
+        rel="noreferrer"
+        target="_blank"
+      >
+        dqnamo
+      </a>
     </div>
   );
 }
